@@ -6,6 +6,7 @@ If we have to define a function which acts upon the database, there are differen
      db.Query....
    }
    ```
+   As we are structuring our code across sub packages, we cannot share the global variable as that may end up creating a circular dependency.
 + Dependency Injection,
    ```go
    func GetSomethingFromDB(db *sql.DB, args ...interface{}) error{
@@ -45,7 +46,7 @@ func (adb *AppDB) UserByEmail(email string) (*User, error) {
 	return &u, nil
 }
 ```
-All model objects are define as types within the models directory and struct tags have been added to aid in defining the name of the attribute in the DB and when encoding/decoding JSON.
+All model objects are defined as types within the models directory and struct tags have been added to aid in defining the name of the attribute in the DB and when encoding/decoding JSON.
 e.g.
 ```go
 // User model
@@ -78,4 +79,12 @@ type MultipleArtJSONResponse struct {
 	Articles      []*Article `json:"articles"`
 	ArticlesCount int        `json:"articlesCount"`
 }
+```
+With this setup, all that is needed to respond with JSON in our HTTP handlers is to marshal the object to the writer.
+e.g.
+```go
+u := &User{ID: 1, Username: "testing", Email: "test@test.com", password: "password", Token: "jwthere"}
+json.NewEncoder(w).Encode(UserResponse{u})
+// outputs: 
+// {"user":{"id":1,"username":"testing","token":"jwthere","email":"test@test.com","bio":"","image":""}}
 ```
